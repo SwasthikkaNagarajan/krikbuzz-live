@@ -1,15 +1,20 @@
+
 {
-  "name": "server",
+  "name": "krikbuzz-live-server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "description": "Krikbuzz Live cricket match backend",
+  "main": "server.js",
   "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test:contract": "node contractTest.js",
+    "test:load": "node loadTestWebSocket.js",
+    "test:gemini": "node testGemini.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@google/genai": "^3.12.0",
     "bcryptjs": "^3.0.3",

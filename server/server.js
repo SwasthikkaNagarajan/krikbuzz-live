@@ -9,17 +9,41 @@ require("dotenv").config();
 const app = express();
 const server = http.createServer(app);
 
-// Middleware
-app.use(cors());
+// Production frontend URL, or comma-separated allowed origins.
+const allowedOrigins = (process.env.CLIENT_URL || "")
+    .split(",")
+    .map(origin => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+
+app.use(cors({
+    origin: (origin, callback) => {
+        // Allow local tools and same-origin requests.
+        if (!origin) {
+            return callback(null, true);
+        }
+
+        // Allow all origins during local setup if CLIENT_URL is absent.
+        if (allowedOrigins.length === 0) {
+            return callback(null, true);
+        }
+
+        if (allowedOrigins.includes(origin.replace(/\/$/, ""))) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Origin not allowed by CORS"));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
 app.use(express.json({ limit: "100kb" }));
 app.disable("x-powered-by");
 
-// Existing routes
+// Routes
 const authRoutes = require("./routes/authRoutes");
 const matchRoutes = require("./routes/matchRoutes");
 const ballRoutes = require("./routes/ballRoutes");
-
-// Feature routes
 const predictionRoutes = require("./routes/predictionRoutes");
 const chatRoutes = require("./routes/chatRoutes");
 const askRoutes = require("./routes/askRoutes");
@@ -32,9 +56,8 @@ const {
     initializeWebSocket
 } = require("./websocket/websocketServer");
 
-// Register API routes
+// Register routes
 app.use("/api/auth", authRoutes);
-
 app.use("/api/matches", matchRoutes);
 app.use("/api/matches", ballRoutes);
 app.use("/api/matches", predictionRoutes);
@@ -46,21 +69,19 @@ app.get("/", (req, res) => {
     res.send("Welcome to Krikbuzz Live API!");
 });
 
-// Required health endpoint
+// Health check
 app.get("/api/health", (req, res) => {
-    res.json({
-        status: "ok"
-    });
+    res.json({ status: "ok" });
 });
 
-// Unknown API routes
+// Unknown routes
 app.use((req, res) => {
     res.status(404).json({
         message: "API endpoint not found"
     });
 });
 
-// Global error handler
+// Error handler
 app.use((error, req, res, next) => {
     console.error("Server error:", error.message);
 
@@ -68,27 +89,21 @@ app.use((error, req, res, next) => {
         return next(error);
     }
 
+    if (error.message === "Origin not allowed by CORS") {
+        return res.status(403).json({
+            message: "Origin not allowed"
+        });
+    }
+
     res.status(500).json({
         message: "Internal server error"
     });
 });
 
-// Handle port errors without an unhandled exception.
-server.on("error", error => {
-    if (error.code === "EADDRINUSE") {
-        console.error(
-            "Port 5000 is already in use. Stop the old server first."
-        );
-    } else {
-        console.error("HTTP server error:", error.message);
-    }
-});
-
-// Connect MongoDB and start server.
 async function startServer() {
     try {
         if (!process.env.MONGO_URI) {
-            throw new Error("MONGO_URI is missing from .env");
+            throw new Error("MONGO_URI is missing");
         }
 
         await mongoose.connect(process.env.MONGO_URI);
@@ -98,9 +113,10 @@ async function startServer() {
         initializeWebSocket(server);
 
         const PORT = process.env.PORT || 5000;
+        const HOST = "0.0.0.0";
 
-        server.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
+        server.listen(PORT, HOST, () => {
+            console.log(`Server running on ${HOST}:${PORT}`);
 
             console.log("Auth routes registered!");
             console.log("Match routes registered!");
@@ -113,11 +129,14 @@ async function startServer() {
         });
 
     } catch (error) {
-        console.error(
-            "Server startup failed:",
-            error.message
-        );
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
     }
 }
+
+server.on("error", error => {
+    console.error("HTTP server error:", error.message);
+    process.exit(1);
+});
 
 startServer();
