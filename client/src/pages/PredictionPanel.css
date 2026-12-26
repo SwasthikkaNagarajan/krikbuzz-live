@@ -1,0 +1,122 @@
+
+.prediction-panel {
+    max-width: 750px;
+    margin: 24px auto;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+    color: #222;
+}
+
+.prediction-panel h2 {
+    margin-top: 0;
+}
+
+.prediction-match-info,
+.prediction-muted,
+.prediction-hint {
+    color: #666;
+    font-size: 13px;
+}
+
+.prediction-card {
+    margin: 16px 0;
+    padding: 16px;
+    border-radius: 9px;
+    background: #f3f6fa;
+}
+
+.prediction-card h3 {
+    margin-top: 0;
+}
+
+.prediction-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.prediction-card label {
+    font-weight: 600;
+}
+
+.prediction-card select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    background: white;
+}
+
+.prediction-card button {
+    padding: 12px;
+    border: 0;
+    border-radius: 7px;
+    background: #2459a6;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.prediction-card button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.prediction-success {
+    padding: 12px;
+    background: #e8f5e9;
+    border-radius: 7px;
+}
+
+.prediction-message {
+    color: #16733b;
+    font-weight: 600;
+}
+
+.prediction-error {
+    color: #c62828;
+}
+
+.leaderboard-section {
+    margin-top: 22px;
+}
+
+.leaderboard-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+    padding: 11px 9px;
+    border-bottom: 1px solid #e5e5e5;
+    white-space: nowrap;
+}
+
+.leaderboard-table th {
+    background: #f5f6f8;
+}
+
+.prediction-hint {
+    margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+    .prediction-panel {
+        padding: 12px;
+    }
+
+    .leaderboard-table th,
+    .leaderboard-table td {
+        padding: 8px 6px;
+        font-size: 12px;
+    }
+}

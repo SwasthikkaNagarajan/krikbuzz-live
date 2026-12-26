@@ -1,0 +1,63 @@
+
+.ask-match {
+    max-width: 750px;
+    margin: 24px auto;
+    padding: 20px;
+    background: white;
+    color: #222;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+}
+
+.ask-match h2 {
+    margin-top: 0;
+}
+
+.ask-match form {
+    display: flex;
+    gap: 10px;
+}
+
+.ask-match input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+.ask-match button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #2459a6;
+    color: white;
+    cursor: pointer;
+}
+
+.ask-match button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ask-answer {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f1f5fb;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.ask-error {
+    color: #c62828;
+}
+
+@media (max-width: 480px) {
+    .ask-match {
+        padding: 12px;
+    }
+
+    .ask-match form {
+        flex-direction: column;
+    }
+}
